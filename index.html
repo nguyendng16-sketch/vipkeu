@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VIP PRO 7.0 | KEY SYSTEM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+body{
+margin:0;
+background:#05010a;
+font-family:sans-serif;
+color:white;
+}
+.glass{
+background:rgba(255,255,255,0.05);
+backdrop-filter:blur(20px);
+border:1px solid rgba(138,43,226,0.5);
+border-radius:20px;
+}
+.btn{
+background:linear-gradient(135deg,#8a2be2,#00f0ff);
+font-weight:bold;
+}
+</style>
+</head>
+<body class="p-6">
+
+<!-- LOGIN -->
+<div id="loginBox" class="glass p-8 max-w-md mx-auto text-center">
+<h2 class="text-2xl font-bold mb-6">ĐĂNG NHẬP VIP PRO 🔐</h2>
+
+<input id="loginKey"
+class="w-full p-4 mb-4 bg-black border border-purple-500 rounded-xl text-center"
+placeholder="Nhập Key">
+
+<button onclick="login()" 
+class="btn w-full py-3 rounded-xl">
+ĐĂNG NHẬP
+</button>
+
+<p class="text-sm text-gray-400 mt-4">
+Admin: nhập key <b>nmh</b>
+</p>
+</div>
+
+<!-- ADMIN PANEL -->
+<div id="adminPanel" class="hidden glass p-8 max-w-md mx-auto text-center">
+<h2 class="text-xl font-bold mb-6">ADMIN TẠO KEY</h2>
+
+<select id="days"
+class="w-full p-3 mb-4 bg-black border border-purple-500 rounded-xl">
+<option value="1">1 Ngày</option>
+<option value="3">3 Ngày</option>
+<option value="7">7 Ngày</option>
+<option value="30">30 Ngày</option>
+</select>
+
+<button onclick="generateKey()" 
+class="btn w-full py-3 rounded-xl mb-4">
+TẠO KEY
+</button>
+
+<div id="newKey" class="text-cyan-400 font-bold break-all"></div>
+
+<button onclick="logout()" 
+class="mt-6 text-red-400">
+Thoát
+</button>
+</div>
+
+<!-- MAIN APP -->
+<div id="mainApp" class="hidden glass p-8 max-w-md mx-auto text-center">
+<h2 class="text-xl font-bold mb-6 text-cyan-400">
+CHÀO MỪNG VIP PRO ⚡
+</h2>
+
+<p id="expireInfo" class="mb-4 text-gray-300"></p>
+
+<button onclick="logout()" 
+class="text-red-400">
+Đăng xuất
+</button>
+</div>
+
+<script>
+
+// ===== STORAGE =====
+function getKeys(){
+return JSON.parse(localStorage.getItem("vipKeys") || "[]");
+}
+
+function saveKeys(keys){
+localStorage.setItem("vipKeys", JSON.stringify(keys));
+}
+
+// ===== LOGIN =====
+function login(){
+const input=document.getElementById("loginKey").value.trim();
+
+// ADMIN LOGIN
+if(input==="admin123"){
+document.getElementById("loginBox").classList.add("hidden");
+document.getElementById("adminPanel").classList.remove("hidden");
+return;
+}
+
+const keys=getKeys();
+const now=Date.now();
+
+const found=keys.find(k=>k.key===input);
+
+if(!found){
+alert("❌ Key không tồn tại!");
+return;
+}
+
+if(now>found.expire){
+alert("⛔ Key đã hết hạn!");
+return;
+}
+
+document.getElementById("loginBox").classList.add("hidden");
+document.getElementById("mainApp").classList.remove("hidden");
+
+const date=new Date(found.expire);
+document.getElementById("expireInfo").innerText=
+"Key hết hạn vào: "+date.toLocaleString();
+}
+
+// ===== GENERATE KEY =====
+function generateKey(){
+
+const days=parseInt(document.getElementById("days").value);
+
+const randomPart=Math.random().toString(36).substring(2,8).toUpperCase();
+const key="VIP-"+randomPart;
+
+const expire=Date.now() + days*24*60*60*1000;
+
+const keys=getKeys();
+keys.push({key:key, expire:expire});
+saveKeys(keys);
+
+document.getElementById("newKey").innerText=
+"KEY: "+key+" (Hết hạn "+days+" ngày)";
+}
+
+// ===== LOGOUT =====
+function logout(){
+location.reload();
+}
+
+</script>
+
+</body>
+</html>
